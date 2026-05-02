@@ -22,6 +22,15 @@ build:
     {{ if os() == "windows" { "CGO_ENABLED=0" } else { "CGO_ENABLED=1" } }} go build -ldflags="{{ LDFLAGS }}" -o bin/neru{{ if os() == "windows" { ".exe" } else { "" } }} ./cmd/neru
     @echo "✓ Build complete: bin/neru"
 
+# Build and run the development daemon, prompting before stopping any existing Neru instance.
+# Ensures client and daemon versions match by building locally first.
+run: build
+    scripts/dev-neru.sh daemon
+
+# Watch source files and restart a development target on every change.
+dev-watch TARGET="daemon":
+    scripts/dev-neru.sh watch-{{ TARGET }}
+
 # Build a Linux binary. Must run on a Linux host (CGO required for native backends).
 build-linux ARCH="amd64":
     @echo "Building Neru for linux/{{ ARCH }}..."

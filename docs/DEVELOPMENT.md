@@ -181,7 +181,9 @@ chmod +x .git/hooks/pre-commit
 | Test   | `just test-all`         | Run all tests (unit + integration) |
 | Lint   | `just lint`             | Run linters                        |
 | Format | `just fmt`              | Format code                        |
-| Run    | `just run`              | Build and run the application      |
+| Run    | `just run`              | Build and run the dev daemon       |
+| Watch  | `just dev-watch daemon` | Rebuild and restart the dev daemon |
+| Watch  | `just dev-watch app`    | Rebuild and reopen the macOS app   |
 | Clean  | `just clean`            | Remove build artifacts             |
 
 ### Debugging
@@ -223,9 +225,22 @@ Neru uses [Just](https://github.com/casey/just) as a command runner (alternative
 # Development build
 just build
 
-# Run
-./bin/neru launch
+# Run with instance-safety checks
+just run
+
+# Watch and restart the development daemon on code changes
+just dev-watch daemon
+
+# Or watch and reopen the macOS app bundle on code/resource changes
+just dev-watch app
 ```
+
+The development run/watch commands check for existing Neru instances before
+launching. If a Homebrew/Nix/launchd/app-store-style production instance is
+already running, the command prints the running process path and asks before
+stopping it. Existing dev instances from this checkout are stopped automatically.
+Set `NERU_DEV_CLOSE_EXISTING=1` for non-interactive dev environments where the
+watch command should stop existing instances without prompting.
 
 ### Build Commands
 
@@ -243,6 +258,10 @@ just release
 
 # Build app bundle (macOS .app)
 just bundle
+
+# Hot-reload-like development loops (requires entr)
+just dev-watch daemon
+just dev-watch app
 
 # Build with custom version
 just build-version v1.0.0
@@ -394,6 +413,12 @@ golangci-lint run --fix
 ```bash
 # Watch mode (requires entr or similar)
 find . -name "*.go" | entr -r just test
+
+# Rebuild and restart the foreground dev daemon on Go/Objective-C/resource changes
+just dev-watch daemon
+
+# Rebuild and reopen build/Neru.app on changes (macOS only)
+just dev-watch app
 
 # Quick iteration with unit tests
 just build && just test
