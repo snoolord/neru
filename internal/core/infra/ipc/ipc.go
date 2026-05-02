@@ -280,8 +280,17 @@ func (s *Server) handleConnection(connection net.Conn) {
 		return
 	}
 
-	logger.Info(
-		"Received command",
+	// Log at DEBUG level for routine ping commands to reduce noise in INFO logs.
+	logLevel := logger.Debug
+	logMsg := "Received command"
+
+	if cmd.Action != "ping" {
+		logLevel = logger.Info
+		logMsg = "Received action: " + cmd.Action
+	}
+
+	logLevel(
+		logMsg,
 		zap.String("action", cmd.Action),
 		zap.String("version", cmd.Version),
 	)
@@ -289,9 +298,12 @@ func (s *Server) handleConnection(connection net.Conn) {
 	// Validate build version if provided
 	serverVersion := BuildVersion()
 	if cmd.Version != "" && cmd.Version != serverVersion {
-		logger.Warn("Build version mismatch",
-			zap.String("client_version", cmd.Version),
-			zap.String("server_version", serverVersion))
+		// Only warn on non-ping commands to avoid log spam
+		if cmd.Action != "ping" {
+			logger.Warn("Build version mismatch",
+				zap.String("client_version", cmd.Version),
+				zap.String("server_version", serverVersion))
+		}
 
 		encodeErr := encoder.Encode(Response{
 			Version: serverVersion,
