@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.33.1](https://github.com/y3owk1n/neru/compare/v1.33.0...v1.33.1) (2026-05-02)
+
+
+### Bug Fixes
+
+* use proper cert for adhoc code signing ([#738](https://github.com/y3owk1n/neru/issues/738)) ([3789ac6](https://github.com/y3owk1n/neru/commit/3789ac6c7445f64054a8296881491cde0942d5e9))
+
 ## [1.33.0](https://github.com/y3owk1n/neru/compare/v1.32.0...v1.33.0) (2026-05-01)
 
 
